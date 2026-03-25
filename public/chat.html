@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NekoChat</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/chat.css">
+</head>
+<body class="pink">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <div class="brand" id="brand">🐾 NekoChat</div>
+    <div class="sb-actions">
+      <button class="icon-btn" title="Switch Theme" onclick="toggleTheme()">🎨</button>
+      <button class="icon-btn" title="Add Friend"   onclick="openModal('addFriend')">➕</button>
+      <button class="icon-btn" title="Sign Out"     onclick="doLogout()">🚪</button>
+    </div>
+  </div>
+
+  <div class="me-card">
+    <div class="av" id="myAv" style="width:40px;height:40px;font-size:1rem">?</div>
+    <div>
+      <div class="me-name" id="myName">Loading…</div>
+      <div class="me-status"><span class="dot dot-on"></span>Online</div>
+    </div>
+  </div>
+
+  <div class="req-banner" id="reqBanner" style="display:none">
+    <span>📬 <strong id="reqCount">0</strong> request(s)</span>
+    <button class="req-view-btn" onclick="openModal('requests')">View</button>
+  </div>
+
+  <div class="sb-label">Friends</div>
+  <div class="friends-list" id="friendsList">
+    <div class="empty-msg">No friends yet — add someone with ➕</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-panel" id="mainPanel">
+  <div class="welcome" id="welcome">
+    <div class="welcome-ico" id="welcomeIco">🐱</div>
+    <h2 class="welcome-h" id="welcomeH">Welcome to NekoChat!</h2>
+    <p class="welcome-p" id="welcomeP">Select a friend to start chatting ✨</p>
+  </div>
+
+  <div class="chat-view" id="chatView" style="display:none">
+    <div class="chat-header">
+      <button class="back-btn" onclick="goBack()">‹</button>
+      <div class="av" id="chatAv" style="width:42px;height:42px;font-size:1.05rem">?</div>
+      <div>
+        <div class="chat-name" id="chatName">…</div>
+        <div class="chat-status-txt" id="chatStatus">offline</div>
+      </div>
+      <div class="call-btns">
+        <button class="call-btn" onclick="startCall('audio')" title="Voice Call">📞</button>
+        <button class="call-btn" onclick="startCall('video')" title="Video Call">📹</button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages"><div class="msgs-load">Loading…</div></div>
+
+    <div class="typing-row" id="typingRow" style="display:none">
+      <span id="typingWho">…</span> is typing
+      <span class="tdots"><b></b><b></b><b></b></span>
+    </div>
+
+    <div class="composer">
+      <textarea class="msg-input" id="msgInput" placeholder="Say something…" rows="1"
+        oninput="onInput(event)" onkeydown="onKey(event)"></textarea>
+      <button class="send-btn" onclick="sendMsg()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modalBg" onclick="closeModal()">
+  <div class="modal" id="modal-addFriend" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>Add Friend</span>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <input class="modal-input" id="friendQ" placeholder="Search username or email…" oninput="searchUsers()" autocomplete="off">
+    <div id="searchResults" class="search-results"></div>
+  </div>
+
+  <div class="modal" id="modal-requests" onclick="event.stopPropagation()" style="display:none">
+    <div class="modal-head">
+      <span>Friend Requests</span>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div id="requestsList"></div>
+  </div>
+</div>
+
+<!-- CALL OVERLAY -->
+<div class="call-overlay" id="callOverlay" style="display:none">
+  <div class="call-card">
+    <div class="av call-av" id="callAv">?</div>
+    <div class="call-who"   id="callWho">…</div>
+    <div class="call-state" id="callState">Connecting…</div>
+    <div class="video-wrap" id="videoWrap" style="display:none">
+      <video id="remoteVid" autoplay playsinline></video>
+      <video id="localVid"  autoplay muted playsinline></video>
+    </div>
+    <div class="call-controls">
+      <button class="cc-btn mute-btn" id="muteBtn" onclick="toggleMute()">🎙️</button>
+      <button class="cc-btn cam-btn"  id="camBtn"  onclick="toggleCam()"  style="display:none">📷</button>
+      <button class="cc-btn end-btn"  onclick="endCall()">📵</button>
+    </div>
+  </div>
+</div>
+
+<!-- INCOMING TOAST -->
+<div class="incoming-toast" id="incomingToast" style="display:none">
+  <div class="av ic-av" id="icAv">?</div>
+  <div class="ic-info">
+    <strong id="icName">Someone</strong>
+    <span id="icType">is calling…</span>
+  </div>
+  <div class="ic-btns">
+    <button class="ic-accept" onclick="acceptCall()">✅ Accept</button>
+    <button class="ic-reject" onclick="rejectCall()">❌ Decline</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────
+#  Render.com deploy config
+#  Push this file to GitHub, then connect your repo on Render
+#  and it will auto-configure everything below.
+# ─────────────────────────────────────────────────────────────
+services:
+  - type: web
+    name: nekochat
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false          # you paste this manually in the Render dashboard
+      - key: SESSION_SECRET
+        generateValue: true  # Render auto-generates a secure secret for you
