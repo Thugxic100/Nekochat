@@ -25,7 +25,7 @@ if (require("fs").existsSync(".env")) {
   });
 }
 
-const MONGODB_URI    = process.env.MONGODB_URI    || "‎mongodb+srv://THUGXIC:SCRAM@cluster0.aqpyfem.mongodb.net/?appName=Cluster0";
+const MONGODB_URI = process.env.MONGODB_URI || "YOUR_MONGODB_URI_HERE";
 const SESSION_SECRET = process.env.SESSION_SECRET || "dev-secret-change-me";
 const PORT           = process.env.PORT           || 3000;
 const IS_PROD        = process.env.NODE_ENV       === "production";
